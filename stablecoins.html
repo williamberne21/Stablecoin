@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Écosystème des stablecoins</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#030F1A;--bg2:#071D2E;--bg3:#0A2A42;
+  --surface:#0D3555;--surface2:#11436A;
+  --cyan:#00B4D8;--cyanL:#90E0EF;--cyanD:#0096B7;
+  --gold:#E9B44C;--goldL:#F5D998;--goldD:#C4922E;
+  --green:#06D6A0;--greenD:#049E78;
+  --red:#EF476F;--redD:#C0324F;
+  --purple:#9B5DE5;--purpleL:#C4A1F0;
+  --white:#F0F4F8;--gray1:#C8D3DE;--gray2:#8A99AA;--gray3:#5A6B7D;
+  --font-display:'Playfair Display',Georgia,serif;
+  --font-body:'DM Sans',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{font-family:var(--font-body);color:var(--gray1);line-height:1.7;overflow-x:hidden}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(20px);background:rgba(3,15,26,.85);border-bottom:1px solid rgba(0,180,216,.1);transition:all .3s}
+nav .logo{font-family:var(--font-display);font-size:1.1rem;color:var(--white);font-weight:700}
+nav .logo span{color:var(--cyan)}
+nav ul{display:flex;gap:1.5rem;list-style:none}
+nav a{color:var(--gray2);text-decoration:none;font-size:.82rem;font-weight:500;letter-spacing:.03em;transition:color .2s}
+nav a:hover{color:var(--cyan)}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:6rem 2rem 4rem}
+.hero::before{content:'';position:absolute;top:-20%;right:-10%;width:600px;height:600px;background:radial-gradient(circle,rgba(0,180,216,.08) 0%,transparent 70%);pointer-events:none}
+.hero::after{content:'';position:absolute;bottom:-10%;left:-5%;width:400px;height:400px;background:radial-gradient(circle,rgba(233,180,76,.05) 0%,transparent 70%);pointer-events:none}
+.hero-inner{max-width:900px;margin:0 auto;position:relative;z-index:1}
+.hero-tag{display:inline-block;font-family:var(--font-mono);font-size:.75rem;color:var(--cyan);letter-spacing:.15em;text-transform:uppercase;border:1px solid rgba(0,180,216,.3);padding:.35rem .9rem;border-radius:2px;margin-bottom:2rem;opacity:0;animation:fadeUp .8s .2s forwards}
+.hero h1{font-family:var(--font-display);font-size:clamp(2.8rem,6vw,4.5rem);color:var(--white);line-height:1.1;font-weight:700;margin-bottom:1.5rem;opacity:0;animation:fadeUp .8s .4s forwards}
+.hero h1 em{font-style:italic;color:var(--cyan)}
+.hero p{font-size:1.15rem;color:var(--gray2);max-width:650px;line-height:1.8;opacity:0;animation:fadeUp .8s .6s forwards}
+.hero-line{width:60px;height:3px;background:var(--gold);margin:2.5rem 0;opacity:0;animation:fadeUp .8s .5s forwards}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SECTIONS ── */
+section{padding:6rem 2rem}
+.container{max-width:1100px;margin:0 auto}
+.section-label{font-family:var(--font-mono);font-size:.7rem;color:var(--cyan);letter-spacing:.2em;text-transform:uppercase;margin-bottom:.75rem}
+.section-title{font-family:var(--font-display);font-size:clamp(2rem,4vw,2.8rem);color:var(--white);line-height:1.2;margin-bottom:.75rem}
+.section-sub{font-size:.95rem;color:var(--gray2);max-width:700px;margin-bottom:3rem}
+
+/* ── CARDS GRID ── */
+.cards{display:grid;gap:1.5rem}
+.cards-3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.cards-2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+
+.card{background:var(--bg2);border:1px solid rgba(0,180,216,.08);border-radius:6px;padding:2rem;position:relative;overflow:hidden;transition:transform .3s,border-color .3s}
+.card:hover{transform:translateY(-4px);border-color:rgba(0,180,216,.25)}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.card.cyan::before{background:var(--cyan)}
+.card.gold::before{background:var(--gold)}
+.card.green::before{background:var(--green)}
+.card.red::before{background:var(--red)}
+.card.purple::before{background:var(--purple)}
+
+.card-num{font-family:var(--font-mono);font-size:.7rem;color:var(--gray3);letter-spacing:.1em;margin-bottom:.75rem}
+.card h3{font-family:var(--font-display);font-size:1.25rem;color:var(--white);margin-bottom:.5rem}
+.card .tag{display:inline-block;font-size:.7rem;font-weight:600;padding:.2rem .6rem;border-radius:2px;margin-bottom:.75rem}
+.tag.cyan-tag{background:rgba(0,180,216,.15);color:var(--cyan)}
+.tag.gold-tag{background:rgba(233,180,76,.15);color:var(--gold)}
+.tag.purple-tag{background:rgba(155,93,229,.15);color:var(--purple)}
+.tag.green-tag{background:rgba(6,214,160,.15);color:var(--green)}
+.tag.red-tag{background:rgba(239,71,111,.15);color:var(--red)}
+.card p{font-size:.88rem;color:var(--gray2);line-height:1.7}
+
+/* ── PEG MECHANISM ── */
+.peg-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:1.5rem;align-items:start}
+.peg-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding-top:2rem}
+.peg-box{background:var(--cyan);padding:1.5rem 2rem;border-radius:6px;text-align:center}
+.peg-box h3{font-family:var(--font-mono);font-size:.85rem;color:var(--white);letter-spacing:.15em;margin-bottom:.25rem}
+.peg-box p{font-size:.9rem;color:var(--cyanL)}
+.peg-arrow{font-size:1.8rem;color:var(--gray3);line-height:1}
+.flow-step{background:var(--bg2);border:1px solid rgba(255,255,255,.06);border-radius:6px;padding:1.2rem 1.5rem;text-align:center;margin-bottom:.75rem}
+.flow-step h4{font-size:.9rem;color:var(--white);margin-bottom:.25rem}
+.flow-step p{font-size:.78rem;color:var(--gray2)}
+.flow-arrow{text-align:center;color:var(--gray3);font-size:1.2rem;margin:.25rem 0}
+
+/* ── ACTORS GRID ── */
+.actors{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.25rem}
+.actor{display:flex;gap:1rem;background:var(--bg2);border:1px solid rgba(255,255,255,.05);border-radius:6px;padding:1.5rem;transition:border-color .3s}
+.actor:hover{border-color:rgba(0,180,216,.2)}
+.actor-num{font-family:var(--font-mono);font-size:.7rem;font-weight:600;min-width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%;flex-shrink:0}
+.actor h4{font-size:1rem;color:var(--white);margin-bottom:.3rem}
+.actor p{font-size:.82rem;color:var(--gray2)}
+
+/* ── COMPARISON ── */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.compare-col{background:var(--bg2);border-radius:6px;padding:2.5rem;border-top:3px solid}
+.compare-col.good{border-color:var(--green)}
+.compare-col.bad{border-color:var(--red)}
+.compare-col h3{font-family:var(--font-display);font-size:1.4rem;margin-bottom:1.5rem}
+.compare-col.good h3{color:var(--green)}
+.compare-col.bad h3{color:var(--red)}
+.compare-item{margin-bottom:1.25rem}
+.compare-item h4{font-size:.92rem;color:var(--white);margin-bottom:.25rem}
+.compare-item p{font-size:.82rem;color:var(--gray2)}
+
+/* ── STATS ROW ── */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:2rem}
+.stat{background:var(--bg2);border-radius:6px;padding:2rem;text-align:center;border:1px solid rgba(255,255,255,.05)}
+.stat-val{font-family:var(--font-display);font-size:1.8rem;font-weight:700;margin-bottom:.5rem}
+.stat p{font-size:.82rem;color:var(--gray2)}
+
+/* ── REGULATORY TABLE ── */
+.reg-cards{display:flex;flex-direction:column;gap:1rem}
+.reg-card{display:flex;gap:1.5rem;background:var(--bg2);border-radius:6px;padding:1.5rem 2rem;border-left:3px solid var(--cyan);align-items:flex-start}
+.reg-geo{font-family:var(--font-mono);font-size:.75rem;color:var(--cyan);letter-spacing:.1em;min-width:100px;padding-top:.15rem}
+.reg-card p{font-size:.88rem;color:var(--gray1)}
+
+/* ── TAKEAWAY BAR ── */
+.takeaway{background:rgba(0,180,216,.08);border-left:3px solid var(--cyan);padding:1.25rem 1.75rem;border-radius:0 6px 6px 0;margin-top:2.5rem}
+.takeaway p{font-size:.92rem;color:var(--cyanL);font-weight:500}
+
+/* ── CONCLUSION ── */
+.conclusion-items{display:flex;flex-direction:column;gap:1rem;margin-top:2rem}
+.conclusion-item{display:flex;gap:1.25rem;align-items:flex-start;padding:1rem 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.conclusion-item:last-child{border-bottom:none}
+.c-num{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:var(--white);flex-shrink:0}
+.conclusion-item p{font-size:.92rem;color:var(--gray1);line-height:1.7}
+
+/* ── FOOTER ── */
+footer{padding:4rem 2rem;text-align:center;border-top:1px solid rgba(255,255,255,.05)}
+footer p{font-size:.8rem;color:var(--gray3)}
+
+/* ── DIVIDER ── */
+.divider{width:60px;height:2px;background:var(--gold);margin:4rem auto}
+
+/* ── SCROLL ANIMATION ── */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .7s,transform .7s}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  nav ul{display:none}
+  .hero h1{font-size:2.4rem}
+  .peg-grid{grid-template-columns:1fr;gap:2rem}
+  .peg-center{padding-top:0}
+  .compare{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr}
+  section{padding:4rem 1.25rem}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">stable<span>coins</span></div>
+  <ul>
+    <li><a href="#definition">Définition</a></li>
+    <li><a href="#chiffres">Chiffres</a></li>
+    <li><a href="#familles">Familles</a></li>
+    <li><a href="#peg">Mécanisme</a></li>
+    <li><a href="#acteurs">Acteurs</a></li>
+    <li><a href="#regulation">Régulation</a></li>
+    <li><a href="#macro">Macro</a></li>
+    <li><a href="#risques">Risques</a></li>
+    <li><a href="#conclusion">Conclusion</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <span class="hero-tag">Analyse complète · Mars 2026</span>
+    <h1>Écosystème des<br><em>stablecoins</em></h1>
+    <div class="hero-line"></div>
+    <p>Mécanismes de stabilité, cartographie des acteurs, flux financiers et impacts macroéconomiques — une vue à 360° sur les crypto-actifs qui redessinent l'architecture monétaire mondiale.</p>
+  </div>
+</section>
+
+<!-- CHIFFRES CLÉS -->
+<section id="chiffres" style="background:var(--bg2)">
+  <div class="container reveal">
+    <span class="section-label">00 · Vue d'ensemble</span>
+    <h2 class="section-title">Le marché en chiffres</h2>
+    <p class="section-sub">Données clés à mars 2026 — Sources : DefiLlama, Visa, Macquarie, Artemis, Banque mondiale, EY-Parthenon</p>
+    <div class="stats" style="grid-template-columns:repeat(3,1fr);margin-top:0">
+      <div class="stat" style="border-top:3px solid var(--cyan)"><div class="stat-val" style="color:var(--cyan)">320 Md$</div><p><strong style="color:var(--white)">Capitalisation totale</strong><br>Record historique, +50 % en un an</p></div>
+      <div class="stat" style="border-top:3px solid var(--gold)"><div class="stat-val" style="color:var(--gold)">33 000 Md$</div><p><strong style="color:var(--white)">Volume de transfert 2025</strong><br>Supérieur à Visa + Mastercard combinés</p></div>
+      <div class="stat" style="border-top:3px solid var(--purple)"><div class="stat-val" style="color:var(--purple)">~90 %</div><p><strong style="color:var(--white)">Part de l'USD</strong><br>USDT (184 Md$) + USDC (78 Md$) dominent</p></div>
+    </div>
+    <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat" style="border-top:3px solid var(--green)"><div class="stat-val" style="color:var(--green)">3 Md$/mois</div><p><strong style="color:var(--white)">Paiements B2B</strong><br>×30 en 2 ans (Artemis 2025)</p></div>
+      <div class="stat" style="border-top:3px solid var(--red)"><div class="stat-val" style="color:var(--red)">6,5 %</div><p><strong style="color:var(--white)">Coût moyen transfert 200 $</strong><br>Banque mondiale Q1 2025 — stablecoins : 0,5-2 %</p></div>
+      <div class="stat" style="border-top:3px solid var(--gold)"><div class="stat-val" style="color:var(--gold)">1 000 Md$</div><p><strong style="color:var(--white)">Projection fin 2027</strong><br>Estimation ECB si tendances actuelles</p></div>
+    </div>
+    <div class="takeaway" style="margin-top:2rem">
+      <p>41 % des entreprises utilisant des stablecoins déclarent des économies d'au moins 10 % sur les paiements transfrontaliers (EY 2025). 5-10 % des paiements cross-border pourraient passer par stablecoins d'ici 2030, soit 2 100–4 200 Md$ (EY-Parthenon).</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- DEFINITION -->
+<section id="definition">
+  <div class="container reveal">
+    <span class="section-label">01 · Fondamentaux</span>
+    <h2 class="section-title">Qu'est-ce qu'un stablecoin ?</h2>
+    <p class="section-sub">Un crypto-actif conçu pour maintenir une valeur stable, généralement indexé 1:1 sur une devise ou un actif de référence.</p>
+    <div class="cards cards-3">
+      <div class="card cyan">
+        <div class="card-num">01</div>
+        <h3>Réserves</h3>
+        <p>Cash, T-bills, crypto-actifs ou commodités physiques adossés à chaque token émis en circulation.</p>
+      </div>
+      <div class="card gold">
+        <div class="card-num">02</div>
+        <h3>Arbitrage</h3>
+        <p>Mécanisme de marché qui corrige les écarts de prix et ramène systématiquement le cours vers le peg cible.</p>
+      </div>
+      <div class="card green">
+        <div class="card-num">03</div>
+        <h3>Rédemption 1:1</h3>
+        <p>Droit de rachat garanti — la certitude que chaque token peut être échangé contre 1 unité de devise fonde la confiance.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FAMILLES -->
+<section id="familles">
+  <div class="container reveal">
+    <span class="section-label">02 · Typologie</span>
+    <h2 class="section-title">Trois familles de stablecoins</h2>
+    <p class="section-sub">Classement par type de collatéral sous-jacent.</p>
+    <div class="cards cards-3">
+      <div class="card cyan">
+        <span class="tag cyan-tag">USDT · USDC</span>
+        <h3>Fiat-backed</h3>
+        <p>Chaque token adossé à 1 unité de devise — cash, dépôts bancaires, T-bills. Création par mint à l'entrée de devises, destruction par burn au rachat.</p>
+      </div>
+      <div class="card purple">
+        <span class="tag purple-tag">DAI · LUSD</span>
+        <h3>Crypto-collatéralisés</h3>
+        <p>Dépôt de crypto-actifs en smart contract comme collatéral. Sur-collatéralisation systématique (ratio > 100 %) pour absorber la volatilité.</p>
+      </div>
+      <div class="card gold">
+        <span class="tag gold-tag">PAXG · XAUT</span>
+        <h3>Adossés aux commodités</h3>
+        <p>Adossés à de l'or ou des matières premières stockées par un dépositaire certifié. La rédemption détruit les tokens et réduit l'offre.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PEG MECHANISM -->
+<section id="peg">
+  <div class="container reveal">
+    <span class="section-label">03 · Mécanisme</span>
+    <h2 class="section-title">Stabilité du peg</h2>
+    <p class="section-sub">Deux boucles d'arbitrage symétriques maintiennent le prix à 1 $.</p>
+    <div class="peg-grid">
+      <!-- LEFT: prix < 1$ -->
+      <div>
+        <div class="flow-step" style="border-color:rgba(239,71,111,.2)">
+          <h4 style="color:var(--red)">Prix &lt; 1 $</h4>
+          <p>Décote sur le marché</p>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step" style="border-color:rgba(233,180,76,.2)">
+          <h4 style="color:var(--gold)">Arbitragiste achète</h4>
+          <p>Tokens à escompte</p>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step" style="border-color:rgba(0,180,216,.2)">
+          <h4 style="color:var(--cyan)">Burn (rédemption)</h4>
+          <p>Offre ↓ — Prix remonte ↑</p>
+        </div>
+      </div>
+      <!-- CENTER: peg -->
+      <div class="peg-center">
+        <div class="peg-arrow">←</div>
+        <div class="peg-box">
+          <h3>PEG CIBLE</h3>
+          <p>1 token = 1 $</p>
+        </div>
+        <div class="peg-arrow">→</div>
+      </div>
+      <!-- RIGHT: prix > 1$ -->
+      <div>
+        <div class="flow-step" style="border-color:rgba(239,71,111,.2)">
+          <h4 style="color:var(--red)">Prix &gt; 1 $</h4>
+          <p>Prime sur le marché</p>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step" style="border-color:rgba(233,180,76,.2)">
+          <h4 style="color:var(--gold)">Arbitragiste mint</h4>
+          <p>Dépose 1 $ → crée token</p>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step" style="border-color:rgba(155,93,229,.2)">
+          <h4 style="color:var(--purple)">Vente sur le marché</h4>
+          <p>Offre ↑ — Prix redescend ↓</p>
+        </div>
+      </div>
+    </div>
+    <div class="takeaway">
+      <p>Point clé : si le marché doute de la capacité de l'émetteur à honorer les rédemptions, le peg devient fragile — c'est le risque de « bank run » crypto.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ACTEURS -->
+<section id="acteurs">
+  <div class="container reveal">
+    <span class="section-label">04 · Cartographie</span>
+    <h2 class="section-title">Acteurs de l'écosystème</h2>
+    <p class="section-sub">Six catégories d'acteurs aux intérêts parfois divergents.</p>
+    <div class="actors">
+      <div class="actor">
+        <div class="actor-num" style="background:rgba(0,180,216,.15);color:var(--cyan)">01</div>
+        <div><h4>Banques centrales</h4><p>CBDC, liquidité de dernier ressort, politique monétaire.</p></div>
+      </div>
+      <div class="actor">
+        <div class="actor-num" style="background:rgba(0,180,216,.15);color:var(--cyan)">02</div>
+        <div><h4>Régulateurs</h4><p>GENIUS Act (US), MiCAR (EU), BoE/FCA (UK) — cadre prudentiel.</p></div>
+      </div>
+      <div class="actor">
+        <div class="actor-num" style="background:rgba(233,180,76,.15);color:var(--gold)">03</div>
+        <div><h4>Banques commerciales</h4><p>Garde des réserves, bank-coins B2B, concurrence sur les dépôts.</p></div>
+      </div>
+      <div class="actor">
+        <div class="actor-num" style="background:rgba(233,180,76,.15);color:var(--gold)">04</div>
+        <div><h4>Émetteurs de stablecoins</h4><p>Tether, Circle, MakerDAO — mint/burn, gestion des réserves.</p></div>
+      </div>
+      <div class="actor">
+        <div class="actor-num" style="background:rgba(155,93,229,.15);color:var(--purple)">05</div>
+        <div><h4>FinTechs & plateformes crypto</h4><p>Paiements, trading, DeFi (AMM, lending on-chain).</p></div>
+      </div>
+      <div class="actor">
+        <div class="actor-num" style="background:rgba(155,93,229,.15);color:var(--purple)">06</div>
+        <div><h4>Gestionnaires d'actifs</h4><p>Fonds tokenisés de T-bills : concurrence ou complémentarité.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- REGULATION -->
+<section id="regulation">
+  <div class="container reveal">
+    <span class="section-label">05 · Régulation</span>
+    <h2 class="section-title">Banques centrales & régulateurs</h2>
+    <p class="section-sub">Convergence vers un cadre prudentiel pour les stablecoins systémiques.</p>
+    <div class="cards cards-2" style="margin-bottom:2rem">
+      <div class="card cyan">
+        <h3>Enjeux pour les banques centrales</h3>
+        <p style="margin-top:.75rem">Laboratoire de monnaie digitale privée et concurrent potentiel des dépôts bancaires. Risque pour la transmission monétaire si l'usage devient massif. En réponse : consultations sur les stablecoins systémiques et accélération des projets de CBDC.</p>
+      </div>
+      <div class="card cyan">
+        <h3>Triple rôle des banques commerciales</h3>
+        <p style="margin-top:.75rem"><strong style="color:var(--cyan)">Émetteurs</strong> de bank-coins B2B. <strong style="color:var(--gold)">Partenaires</strong> assurant la garde des réserves. <strong style="color:var(--red)">Concurrents</strong> face à la fuite de dépôts vers les stablecoins USD.</p>
+      </div>
+    </div>
+    <h3 style="font-family:var(--font-display);color:var(--white);font-size:1.15rem;margin-bottom:1.25rem">Cadres réglementaires émergents</h3>
+    <div class="reg-cards">
+      <div class="reg-card">
+        <span class="reg-geo">États-Unis</span>
+        <p>GENIUS Act 2025 : supervision par les régulateurs bancaires fédéraux (Fed, OCC), réserves en actifs sûrs, plafonds de taille, transition vers supervision fédérale au-delà d'un seuil.</p>
+      </div>
+      <div class="reg-card">
+        <span class="reg-geo">Europe</span>
+        <p>MiCAR : émetteurs licenciés, réserves majoritairement en dépôts bancaires ou en dette publique court terme, règles de gouvernance alignées sur les e-money institutions.</p>
+      </div>
+      <div class="reg-card">
+        <span class="reg-geo">Royaume-Uni</span>
+        <p>BoE/FCA : consultations en cours, accès potentiel aux facilités de liquidité de la banque centrale pour les émetteurs en cas de stress systémique.</p>
+      </div>
+    </div>
+    <div class="takeaway">
+      <p>Objectif commun : encadrer le risque systémique sans freiner l'innovation des paiements.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- MACRO -->
+<section id="macro">
+  <div class="container reveal">
+    <span class="section-label">06 · Macroéconomie</span>
+    <h2 class="section-title">Effets sur la politique monétaire & les marchés</h2>
+    <p class="section-sub">L'impact dépend de l'échelle d'adoption.</p>
+    <div class="compare">
+      <div class="compare-col good">
+        <h3>Usage marginal</h3>
+        <div class="compare-item"><h4>Impact limité sur le PIB</h4><p>Remplacement de monnaie existante sans création monétaire significative.</p></div>
+        <div class="compare-item"><h4>Gains d'efficacité</h4><p>Paiements plus rapides, moins chers, accessibles 24/7.</p></div>
+        <div class="compare-item"><h4>Effets gérables</h4><p>Les canaux de transmission monétaire restent intacts.</p></div>
+      </div>
+      <div class="compare-col bad">
+        <h3>Adoption massive</h3>
+        <div class="compare-item"><h4>Canal du crédit affaibli</h4><p>Moins de dépôts bancaires, marges de transformation en baisse.</p></div>
+        <div class="compare-item"><h4>Dollarisation des émergents</h4><p>Conversion de dépôts locaux en stablecoins USD, volatilité FX accrue.</p></div>
+        <div class="compare-item"><h4>Dépendance aux taux US</h4><p>Conditions financières domestiques dictées par les décisions de la Fed.</p></div>
+      </div>
+    </div>
+    <h3 style="font-family:var(--font-display);color:var(--white);font-size:1.15rem;margin-top:3rem;margin-bottom:.5rem">Conséquences sur les marchés de capitaux</h3>
+    <p style="font-size:.9rem;color:var(--gray2);margin-bottom:1.5rem">La demande structurelle des stablecoins fiat-backed redessine le marché des T-bills.</p>
+    <div class="stats">
+      <div class="stat"><div class="stat-val" style="color:var(--cyan)">Taux courts ↓</div><p>Les réserves (~320 Md$) créent une demande structurelle massive de T-bills court terme.</p></div>
+      <div class="stat"><div class="stat-val" style="color:var(--gold)">5-10 %</div><p>Part projetée des paiements transfrontaliers en stablecoins d'ici 2030, soit 2 100–4 200 Md$ (EY-Parthenon).</p></div>
+      <div class="stat"><div class="stat-val" style="color:var(--green)">~99 % USD</div><p>Quasi-totalité des stablecoins libellés en dollar — renforcement structurel du billet vert (Riksbank 2025).</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- RISQUES & BENEFICES -->
+<section id="risques">
+  <div class="container reveal">
+    <span class="section-label">07 · Analyse</span>
+    <h2 class="section-title">Risques & bénéfices</h2>
+    <p class="section-sub">L'arbitrage permanent entre innovation et stabilité financière.</p>
+    <div class="compare">
+      <div class="compare-col good">
+        <h3>Bénéfices</h3>
+        <div class="compare-item"><h4>Paiements efficaces</h4><p>Règlement en minutes vs 3-5 jours, 24/7. Volume de paiements stablecoins : 11 100 Md$ en 2025 (+85 % vs 2024, Visa).</p></div>
+        <div class="compare-item"><h4>Remittances à faible coût</h4><p>Coût moyen traditionnel : 6,5 % pour 200 $ (Banque mondiale Q1 2025). Via stablecoins : 0,5-2 %, soit une réduction pouvant atteindre 80 %.</p></div>
+        <div class="compare-item"><h4>Innovation financière</h4><p>Actifs tokenisés : 12,7 Md$ en 2025, projection 1-4 000 Md$ d'ici 2030. Paiements B2B stablecoins : 3 Md$/mois, ×30 en 2 ans (Artemis).</p></div>
+      </div>
+      <div class="compare-col bad">
+        <h3>Risques</h3>
+        <div class="compare-item"><h4>Risque de run</h4><p>Perte de confiance → rachats massifs → vente forcée de réserves → amplification du stress sur les marchés.</p></div>
+        <div class="compare-item"><h4>Contournement réglementaire</h4><p>Shadow banking on-chain avec moins de KYC/AML — zone grise prudentielle préoccupante.</p></div>
+        <div class="compare-item"><h4>Dollarisation & fuite de capitaux</h4><p>Conversion rapide de dépôts locaux en stablecoins USD, accroissant la volatilité du change dans les émergents.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- STRATEGIE -->
+<section>
+  <div class="container reveal">
+    <span class="section-label">08 · Perspectives</span>
+    <h2 class="section-title">Positionnement stratégique</h2>
+    <p class="section-sub">Trois grandes tendances à moyen terme.</p>
+    <div class="cards" style="gap:1.25rem">
+      <div class="card cyan" style="display:flex;gap:1.5rem;align-items:flex-start">
+        <span style="font-family:var(--font-display);font-size:2rem;font-weight:700;color:var(--cyan);min-width:50px">01</span>
+        <div><h3>Convergence vers les « narrow banks » digitales</h3><p style="margin-top:.5rem">Les stablecoins systémiques seront traités quasi comme des banques étroites : réserves en actifs publics sûrs, supervision bancaire, voire accès conditionnel à la liquidité de la banque centrale.</p></div>
+      </div>
+      <div class="card gold" style="display:flex;gap:1.5rem;align-items:flex-start">
+        <span style="font-family:var(--font-display);font-size:2rem;font-weight:700;color:var(--gold);min-width:50px">02</span>
+        <div><h3>Arbitrage permanent innovation / stabilité</h3><p style="margin-top:.5rem">Plus les stablecoins deviennent centraux pour les paiements, plus ils seront régulés comme des infrastructures critiques — réduisant l'espace pour les montages algorithmiques.</p></div>
+      </div>
+      <div class="card purple" style="display:flex;gap:1.5rem;align-items:flex-start">
+        <span style="font-family:var(--font-display);font-size:2rem;font-weight:700;color:var(--purple);min-width:50px">03</span>
+        <div><h3>Concurrence entre monnaies</h3><p style="margin-top:.5rem">Rôle croissant des USD-stablecoins dans l'internationalisation du dollar, face aux projets de CBDC concurrentes — notamment en RMB et en EUR.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONCLUSION -->
+<section id="conclusion">
+  <div class="container reveal">
+    <span class="section-label">09 · Conclusion</span>
+    <h2 class="section-title">Ce qu'il faut retenir</h2>
+    <div class="takeaway" style="margin-top:1.5rem;margin-bottom:0">
+      <p>Les stablecoins ne sont plus un phénomène de niche : ils redessinent les paiements, la gestion de trésorerie et l'architecture monétaire internationale.</p>
+    </div>
+    <div class="conclusion-items">
+      <div class="conclusion-item">
+        <div class="c-num" style="background:var(--cyan)">1</div>
+        <p>Un <strong style="color:var(--white)">mécanisme simple mais fragile</strong> : la stabilité repose sur des réserves vérifiables, l'arbitrage de marché et la certitude de rédemption.</p>
+      </div>
+      <div class="conclusion-item">
+        <div class="c-num" style="background:var(--gold)">2</div>
+        <p>Un <strong style="color:var(--white)">écosystème d'acteurs en tension</strong> : banques centrales, régulateurs, banques commerciales et FinTechs naviguent entre coopération et concurrence.</p>
+      </div>
+      <div class="conclusion-item">
+        <div class="c-num" style="background:var(--purple)">3</div>
+        <p>Une <strong style="color:var(--white)">convergence réglementaire mondiale</strong> : GENIUS Act, MiCAR et BoE convergent vers un traitement quasi bancaire des émetteurs systémiques.</p>
+      </div>
+      <div class="conclusion-item">
+        <div class="c-num" style="background:var(--red)">4</div>
+        <p>Des <strong style="color:var(--white)">impacts macro croissants</strong> : pression sur les T-bills, affaiblissement du canal du crédit, dollarisation des économies émergentes.</p>
+      </div>
+      <div class="conclusion-item">
+        <div class="c-num" style="background:var(--green)">5</div>
+        <p>Un <strong style="color:var(--white)">enjeu géopolitique</strong> : les USD-stablecoins renforcent structurellement le dollar face aux CBDC concurrentes en RMB et en EUR.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Écosystème des stablecoins · Analyse complète · Mars 2026</p>
+</footer>
+
+<script>
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Nav shrink on scroll
+window.addEventListener('scroll', () => {
+  document.querySelector('nav').style.padding = window.scrollY > 80 ? '.6rem 2rem' : '1rem 2rem';
+});
+</script>
+
+</body>
+</html>
